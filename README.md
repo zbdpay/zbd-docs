@@ -35,7 +35,6 @@ embedded-accounts/
 embedded-rewards/
 development-resources/   Guides shared across products
 business-operations/     Account and data-protection pages (not in navigation)
-bitcoin/                 Legacy Bitcoin docs (hidden)
 snippets/                Reusable MDX and JSX snippets
 img/                     Images
 ```
