@@ -1,8 +1,8 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
-  "name": "ZBD Documentation",
-  "description": "ZBD helps app and game developers pay and reward their users. Embedded Payouts pays creators, sellers, and players from a pool you fund. Embedded Accounts gives players a balance they can earn into, spend, send, and cash out.",
+  "name": "ZBD Docs",
+  "description": "ZBD helps app and game developers pay their users. Embedded Payouts pays creators, sellers, and players from a pool you fund. Embedded Accounts gives players a balance they can earn into, spend, send, and cash out.",
   "colors": {
     "primary": "#1659e7",
     "light": "#6294fd",
