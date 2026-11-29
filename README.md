@@ -25,8 +25,6 @@
 | Embedded Accounts | Give players a balance they can earn into, spend, send, and cash out. | [Overview](https://docs.zbdpay.com/embedded-accounts) | [API](https://docs.zbdpay.com/embedded-accounts/apis/overview) |
 | Embedded Rewards | Add real-money rewards to a Unity mobile game. | [Overview](https://docs.zbdpay.com/embedded-rewards) | [API](https://docs.zbdpay.com/embedded-rewards/send-rewards-api) |
 
-The Bitcoin pages under `bitcoin/` are still in the repo but hidden from the site navigation.
-
 ## Repository layout
 
 ```
