@@ -40,7 +40,6 @@ business-operations/     Account and data-protection pages (not in navigation)
 bitcoin/                 Legacy Bitcoin docs (hidden)
 snippets/                Reusable MDX and JSX snippets
 img/                     Images
-widget-tab.js / .css     Custom script and styles loaded on every page
 ```
 
 Pages are MDX. The URL is the file path without the extension, so `embedded-payouts/funding.mdx` is served at `/embedded-payouts/funding`.
