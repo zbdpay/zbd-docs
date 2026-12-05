@@ -58,7 +58,7 @@ window.addEventListener("message", (event) => {
 | `ZBD_KYC_PENDING_REVIEW` | None | Verification needs a manual review |
 | `ZBD_KYC_FAILED` | `{ retryable }` or `{ reason }` | Verification failed |
 | `ZBD_KYC_CANCELLED` | None | The user left verification |
-| `ZBD_ACCOUNT_LINK_REQUIRED` | None | The user must link this account to one they already verified before they can verify or cash out |
+| `ZBD_ACCOUNT_LINK_REQUIRED` | None | The user must link this account to another account they already verified with before they can verify or cash out. It can arrive again if the user leaves and comes back before linking |
 | `ZBD_ACCOUNT_LINKED` | None | The user linked this account |
 | `ZBD_METHOD_ADD_STARTED` | `{ method_type }` | The user started adding a payment method |
 | `ZBD_METHOD_ADDED` | `{ payout_method_id, type, label }` | The user added a payment method |
@@ -70,7 +70,7 @@ window.addEventListener("message", (event) => {
 | `ZBD_GIFT_CARD_PURCHASE_SUCCESS` | `{ product_name, amount, email }` | A gift card was issued |
 | `ZBD_GIFT_CARD_PURCHASE_FAILED` | `{ reason }` | A gift card couldn't be issued |
 
-`ZBD_ACCOUNT_LINK_REQUIRED` and `ZBD_ACCOUNT_LINKED` are sent only for Embedded Accounts sessions.
+The legacy Cashout Widget never sends `ZBD_ACCOUNT_LINK_REQUIRED` or `ZBD_ACCOUNT_LINKED`.
 
 Treat these events as UI signals. For anything that affects money, like a completed or failed payout, rely on the webhook your backend receives.
 
