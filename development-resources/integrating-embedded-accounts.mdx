@@ -27,6 +27,8 @@ ZBD holds a balance for every player in each of your currencies, keeps the ledge
 
 The [API overview](/embedded-accounts/apis/overview) covers responses, errors, and idempotency.
 
+To run the flow end to end today, start with [Sandbox](/embedded-accounts/sandbox): it lists the routes that are live there, the test data, and how to settle payouts.
+
 ## 1. Set up
 
 - **Projects.** Create one per game in the Publisher Portal, and find each `project_id` with [List Projects](/embedded-accounts/apis/list-projects).
@@ -86,4 +88,4 @@ Check the default [rate limits](/embedded-accounts/apis/rate-limits) before laun
 - [ ] Webhook endpoint subscribed, with signatures verified
 - [ ] Cash out button opens the widget, and your server handles payout webhooks
 - [ ] A nightly reconciliation job reads List Transactions and List Payouts
-- [ ] An end-to-end run in sandbox, including a completed cash out
+- [ ] An end-to-end run in [sandbox](/embedded-accounts/sandbox), including a completed cash out

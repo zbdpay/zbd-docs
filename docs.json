@@ -130,6 +130,7 @@
               "embedded-accounts/widget",
               {
                 "group": "Sandbox",
+                "icon": "flask",
                 "pages": [
                   "embedded-accounts/sandbox",
                   "embedded-accounts/sandbox-apis/register-player",
