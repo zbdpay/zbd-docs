@@ -69,7 +69,7 @@ Players cash out in the widget:
 
 ## 7. Reconcile
 
-- **Webhooks.** Subscribe with [Create a Webhook](/embedded-accounts/apis/create-webhook), verify every signature, and deduplicate on `event_id`. You'll get transaction, payout, and low-balance events. See [Webhook Events](/embedded-accounts/apis/webhook-events).
+- **Webhooks.** Use [Subscribe to Webhook Events](/embedded-accounts/apis/create-webhook), verify every signature, and deduplicate on `event_id`. You'll get transaction, payout, and low-balance events. See [Webhook Events](/embedded-accounts/apis/webhook-events).
 - **Your references.** Send your own `reference_id` on every call, such as an order or match ID.
 - **A nightly job.** Compare [List Transactions](/embedded-accounts/apis/list-transactions) and [List Payouts](/embedded-accounts/apis/list-payouts) against your own records.
 

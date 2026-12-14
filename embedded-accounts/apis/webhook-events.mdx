@@ -3,7 +3,7 @@ title: "Webhook Events"
 description: "The events ZBD sends to your server, what's in them, and how to verify them."
 ---
 
-ZBD sends a signed `POST` to each URL you subscribe with [Create a Webhook](/embedded-accounts/apis/create-webhook). Payout events cover payouts your backend sends and cash outs from the widget, in both products. Transaction events cover value moving inside ZBD, for programs where ZBD holds balances.
+ZBD sends a signed `POST` to each URL you subscribe with [Subscribe to Webhook Events](/embedded-accounts/apis/create-webhook). Payout events cover payouts your backend sends and cash outs from the widget, in both products. Transaction events cover value moving inside ZBD, for programs where ZBD holds balances.
 
 ## Payout events
 
@@ -113,7 +113,13 @@ The payload carries `transaction_id`, `type`, `reference_id`, `project_id`, and 
 
 Every webhook is signed. The `X-ZBD-Signature` header carries the signature, and `X-ZBD-Signature-Key-Id` names the key that signed it.
 
-1. Fetch ZBD's public keys from `GET /api/v1/webhooks/jwks.json` and cache them.
+1. Fetch ZBD's public keys and cache them. Each environment has its own keys:
+
+   | Environment | Public keys |
+   | --- | --- |
+   | Production | `https://zbdpay.com/.well-known/jwks.json` |
+   | Sandbox | `https://sandbox-api.zbdpay.com/v1/webhooks/jwks.json` |
+
 2. Pick the key that matches `X-ZBD-Signature-Key-Id`.
 3. Check the signature over the raw request body before you act on the event.
 
