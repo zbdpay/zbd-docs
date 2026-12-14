@@ -128,7 +128,17 @@
             "pages": [
               "development-resources/integrating-embedded-accounts",
               "embedded-accounts/widget",
-              "embedded-accounts/sandbox",
+              {
+                "group": "Sandbox",
+                "pages": [
+                  "embedded-accounts/sandbox",
+                  "embedded-accounts/sandbox-apis/register-player",
+                  "embedded-accounts/sandbox-apis/reward-player",
+                  "embedded-accounts/sandbox-apis/create-widget-session",
+                  "embedded-accounts/sandbox-apis/fund-balance",
+                  "embedded-accounts/sandbox-apis/simulate-payout"
+                ]
+              },
               "embedded-accounts/browser-events"
             ]
           },

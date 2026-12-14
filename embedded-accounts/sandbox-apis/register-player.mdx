@@ -1,0 +1,67 @@
+---
+title: "Register a Player"
+description: "Register a player in the sandbox and get back the ZBD user ID you use in every other call."
+api: "POST https://sandbox-api.zbdpay.com/api/v1/publishers/{publisher_id}/users"
+---
+
+Calling again with the same `publisher_user_id` returns the same player, so it's safe to retry.
+
+## Configuration
+
+### Header Parameters
+
+<ParamField required header="x-api-key" type="string">
+  Your sandbox API key.
+</ParamField>
+
+<ParamField initialValue="application/json" header="Content-Type" type="string">
+  Content Type
+</ParamField>
+
+### Path Parameters
+
+<ParamField required path="publisher_id" type="string">
+  Your publisher ID.
+</ParamField>
+
+### Body Parameters
+
+<ParamField required body="publisher_user_id" type="string">
+  Your own ID for the player. Keep personal data out of it.
+</ParamField>
+
+<ParamField required body="workspace_id" type="string">
+  Your game's workspace ID.
+</ParamField>
+
+<ParamField body="accepted_disclosure_type_ids" type="integer[]">
+  Disclosure types the player has accepted in your game. Send `[6]` for the Electronic Funds Transfer disclosure, which a US bank cash out needs. Only applies when the player is first registered.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST https://sandbox-api.zbdpay.com/api/v1/publishers/{publisher_id}/users \
+  -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "publisher_user_id": "test-player-1",
+    "workspace_id": "YOUR_WORKSPACE_ID",
+    "accepted_disclosure_type_ids": [6]
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201
+{
+  "success": true,
+  "message": "Publisher user created successfully.",
+  "data": {
+    "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
+    "publisher_user_id": "test-player-1"
+  }
+}
+```
+</ResponseExample>
+
+Keep `user_id`: you use it to reward the player and to open the widget.

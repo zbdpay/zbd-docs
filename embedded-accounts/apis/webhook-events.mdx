@@ -117,8 +117,8 @@ Every webhook is signed. The `X-ZBD-Signature` header carries the signature, and
 
    | Environment | Public keys |
    | --- | --- |
-   | Production | `https://zbdpay.com/.well-known/jwks.json` |
-   | Sandbox | `https://sandbox-api.zbdpay.com/v1/webhooks/jwks.json` |
+   | Production | `https://api.zbdpay.com/api/v1/webhooks/jwks.json` |
+   | Sandbox | `https://sandbox-api.zbdpay.com/api/v1/webhooks/jwks.json` |
 
 2. Pick the key that matches `X-ZBD-Signature-Key-Id`.
 3. Check the signature over the raw request body before you act on the event.
