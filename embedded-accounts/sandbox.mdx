@@ -225,7 +225,7 @@ For a player who's already registered, record it with the player's `session_toke
    ```bash
    curl -X POST https://sandbox-api.zbdpay.com/api/v1/disclosures/agreements \
      -H "Authorization: Bearer SESSION_TOKEN" \
-     -H "z-client: ramp" \
+     -H "z-client: zbd-widget" \
      -H "Content-Type: application/json" \
      -d '{ "disclosure_ids": [DISCLOSURE_ID] }'
    ```
