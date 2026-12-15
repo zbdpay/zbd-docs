@@ -1,21 +1,16 @@
 ---
 title: "Sandbox"
-sidebarTitle: "Overview"
-icon: "book-open"
+icon: "flask"
 description: "Test the full player flow, from reward to cash out, without moving real money."
 ---
 
-import { SandboxRunner } from "/snippets/sandbox-runner.jsx";
+import { SandboxDetails, SandboxRegister, SandboxReward, SandboxWidget, SandboxSettle, SandboxTopUp } from "/snippets/sandbox-runner.jsx";
 
 The sandbox runs the same flow as production: you register a player, reward them, and the player verifies, links a bank and cashes out in the widget. No real money moves, and you decide when each payout settles and how it ends.
 
-| Environment | Base URL |
-| --- | --- |
-| Sandbox | `https://sandbox-api.zbdpay.com` |
+Send requests to `https://sandbox-api.zbdpay.com` with your sandbox API key in the `x-api-key` header. A sandbox key only works on the sandbox host, and a production key only works in production.
 
-Send your sandbox API key in the `x-api-key` header. A sandbox key only works on the sandbox host, and a production key only works in production.
-
-## What ZBD sets up for you
+## Before you start
 
 During onboarding, ZBD creates your sandbox account and sends you:
 
@@ -27,58 +22,57 @@ During onboarding, ZBD creates your sandbox account and sends you:
 
 Contact ZBD if you need another workspace or currency in the sandbox.
 
-Each step below has a page under **Sandbox** in the navigation where you can send the request from the docs with your sandbox key.
+Enter your details once to send each step's request from this page. Every step also shows the same request as `curl`.
+
+<SandboxDetails />
 
 ## Run the flow
 
 <Steps>
   <Step title="Register a player">
-    ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/publishers/{publisher_id}/users \
-      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "publisher_user_id": "test-player-1",
-        "workspace_id": "YOUR_WORKSPACE_ID",
-        "accepted_disclosure_type_ids": [6]
-      }'
-    ```
+    `publisher_user_id` is your own ID for the player. The response's `user_id` is what you use to reward the player and to open the widget.
 
-    `publisher_user_id` is your own ID for the player. Keep the returned user ID: you use it to reward the player and to open the widget.
+    <SandboxRegister />
 
-    `accepted_disclosure_type_ids: [6]` records that the player accepted the Electronic Funds Transfer disclosure, which a US bank cash out needs. Show the disclosure in your game and send this only once the player has accepted it. For a player who's already registered, see [Recording the EFT disclosure](#recording-the-eft-disclosure).
+    <Note>
+      The request records the player's acceptance of the Electronic Funds Transfer disclosure with `accepted_disclosure_type_ids: [6]`. A US bank cash out needs it. In production, send it only after your game showed the disclosure and the player accepted. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
+    </Note>
+
+    <Accordion title="curl">
+      ```bash
+      curl -X POST https://sandbox-api.zbdpay.com/api/v1/publishers/{publisher_id}/users \
+        -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "publisher_user_id": "test-player-1",
+          "workspace_id": "YOUR_WORKSPACE_ID",
+          "accepted_disclosure_type_ids": [6]
+        }'
+      ```
+    </Accordion>
   </Step>
   <Step title="Reward the player">
-    ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
-      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-      -H "x-workspace-id: YOUR_WORKSPACE_ID" \
-      -H "Idempotency-Key: UNIQUE_UUID" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "user_id": "USER_ID",
-        "currency_code": "GOLD",
-        "amount": 1000
-      }'
-    ```
-
     `amount` is in your currency's minor units. The player's balance is created on their first reward.
+
+    <SandboxReward />
+
+    <Accordion title="curl">
+      ```bash
+      curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
+        -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+        -H "x-workspace-id: YOUR_WORKSPACE_ID" \
+        -H "Idempotency-Key: UNIQUE_UUID" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "user_id": "USER_ID",
+          "currency_code": "GOLD",
+          "amount": 1000
+        }'
+      ```
+    </Accordion>
   </Step>
   <Step title="Open the widget">
-    Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget).
-
-    ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/zbd-widget/sessions \
-      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-      -H "Content-Type: application/json" \
-      -d '{
-        "user_id": "USER_ID",
-        "workspace_id": "YOUR_WORKSPACE_ID",
-        "component": "cashout"
-      }'
-    ```
-
-    `component` sets what the widget opens on. Leave it out to open cash out.
+    Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget). `component` sets what the widget opens on; leave it out to open cash out.
 
     | `component` | Opens |
     | --- | --- |
@@ -89,42 +83,64 @@ Each step below has a page under **Sandbox** in the navigation where you can sen
     | `balance` | The player's balance |
     | `transactions` | The player's transaction history |
 
-    The same `widget_url` opens any of them. Change `component` in the URL:
+    The same `widget_url` opens any of them: change `component` in the URL, for example `https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=balance`.
 
-    ```text
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=kyc
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=bank-linking
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=cashout
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=method-picker
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=balance
-    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=transactions
-    ```
+    <SandboxWidget />
+
+    <Accordion title="curl">
+      ```bash
+      curl -X POST https://sandbox-api.zbdpay.com/api/v1/zbd-widget/sessions \
+        -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{
+          "user_id": "USER_ID",
+          "workspace_id": "YOUR_WORKSPACE_ID",
+          "component": "cashout"
+        }'
+      ```
+    </Accordion>
   </Step>
   <Step title="Cash out as the player">
-    In the widget, the player enters an email address and the one-time code sent to it, verifies their identity, links a bank and confirms the cash out. Use the [test data](#test-data) below for each step.
+    In the widget, as the player:
+
+    | Step | What to use |
+    | --- | --- |
+    | Email and one-time code | An email address you can read: the code is sent for real. Plus-addressing gives you several players from one mailbox, for example `you+1@yourcompany.com`. |
+    | Identity verification | **Alberta Bobbeth Charleson**, the name on the test bank account, with any date of birth. Any document is accepted. |
+    | Bank linking | **First Platypus Bank**, signing in with `user_good` / `pass_good`. |
+    | Cash out | Confirm the amount. |
+
+    <Note>
+      Verify before linking the bank: bank linking checks the account holder's name against the verified name. If the cash out fails with `TX2046`, the player has no EFT disclosure on record; see [Recording the EFT disclosure](#recording-the-eft-disclosure).
+    </Note>
 
     The payout starts and you receive `PAYMENTS.V1.PAYOUT.INITIATED`. It stays pending until you settle it.
   </Step>
   <Step title="Settle the payout">
-    Choose how the payout ends. See [Settling payouts](#settling-payouts).
+    A sandbox payout doesn't settle on its own: choose how it ends. The payout moves through the same processing as a real bank update, and you receive the matching webhook.
+
+    To find the payout ID, open the cash out in the widget's transaction history. In the sandbox, the transaction details show a **Payout ID** below the transaction ID, with a button to copy it.
+
+    | `mode` | Outcome | Webhook |
+    | --- | --- | --- |
+    | `success` | The payout completes. | `PAYMENTS.V1.PAYOUT.COMPLETED` |
+    | `bank_rejection` | The bank rejects the payout. It fails and the player's balance is restored. | `PAYMENTS.V1.PAYOUT.FAILED` |
+    | `returned` | The bank returns the payout. The player's balance is restored. | `PAYMENTS.V1.PAYOUT.RETURNED` |
+
+    <SandboxSettle />
+
+    A first simulation returns `202`. Once a payout has failed or been returned, calling simulate again changes nothing and returns `200`.
+
+    <Accordion title="curl">
+      ```bash
+      curl -X POST https://sandbox-api.zbdpay.com/sandbox/v1/cashouts/{payout_id}/simulate \
+        -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{ "mode": "success" }'
+      ```
+    </Accordion>
   </Step>
 </Steps>
-
-## Try it here
-
-Send each step's request from this page with your sandbox key. Each step fills in the IDs the next one needs.
-
-<SandboxRunner />
-
-## Test data
-
-| Step | What to use |
-| --- | --- |
-| Email and one-time code | Use an email address you can read: the one-time code is sent for real. You can create several players from one mailbox with plus-addressing, for example `you+1@yourcompany.com`, `you+2@yourcompany.com`. |
-| Identity verification | Verify as **Alberta Bobbeth Charleson**, the name on the test bank account, with any date of birth. Any document is accepted. |
-| Bank linking | Choose **First Platypus Bank** and sign in with `user_good` / `pass_good`. |
-
-The player has to verify before linking a bank, because bank linking checks the account holder's name against the verified name.
 
 ## Recording the EFT disclosure
 
@@ -154,44 +170,25 @@ For a player who's already registered, record it with the player's widget sessio
 
 `GET /api/v1/disclosures/agreements` with the same headers lists what the player has accepted.
 
-## Settling payouts
-
-A sandbox payout doesn't settle on its own. Call the simulate endpoint with the outcome you want to test. The payout moves through the same processing as a real bank update, and you receive the matching webhook.
-
-To find the payout ID, open the cash out in the widget's transaction history. In the sandbox, the transaction details show a **Payout ID** below the transaction ID, with a button to copy it.
-
-```bash
-curl -X POST https://sandbox-api.zbdpay.com/sandbox/v1/cashouts/{payout_id}/simulate \
-  -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "mode": "success" }'
-```
-
-| `mode` | Outcome | Webhook |
-| --- | --- | --- |
-| `success` | The payout completes. | `PAYMENTS.V1.PAYOUT.COMPLETED` |
-| `bank_rejection` | The bank rejects the payout. It fails and the player's balance is restored. | `PAYMENTS.V1.PAYOUT.FAILED` |
-| `returned` | The bank returns the payout. The player's balance is restored. | `PAYMENTS.V1.PAYOUT.RETURNED` |
-
-Once a payout has failed or been returned, calling simulate again changes nothing and returns `200`. A first simulation returns `202`.
-
 ## Topping up your balance
 
-Cash outs are paid from your USD account. To add more sandbox USD:
+Cash outs are paid from your USD account. `amount` has 5 decimal places for USD: `10000000` is $100.00. Send `account_type: "crb"`, the account that pays cash outs. A new `idempotency_key` adds the amount again; a repeated one doesn't.
 
-```bash
-curl -X POST https://sandbox-api.zbdpay.com/sandbox/developer/pay-in \
-  -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 10000000,
-    "currency": "USD",
-    "idempotency_key": "UNIQUE_UUID",
-    "account_type": "crb"
-  }'
-```
+<SandboxTopUp />
 
-`amount` has 5 decimal places for USD: `10000000` is $100.00. Send `account_type: "crb"`, the account that pays cash outs. A new `idempotency_key` adds the amount again; a repeated one doesn't.
+<Accordion title="curl">
+  ```bash
+  curl -X POST https://sandbox-api.zbdpay.com/sandbox/developer/pay-in \
+    -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{
+      "amount": 10000000,
+      "currency": "USD",
+      "idempotency_key": "UNIQUE_UUID",
+      "account_type": "crb"
+    }'
+  ```
+</Accordion>
 
 ## Webhooks
 
