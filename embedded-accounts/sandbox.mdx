@@ -164,7 +164,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
     - The widget: open the cash out in the transaction history. In the sandbox, the transaction details show a **Payout ID** below the transaction ID, with a button to copy it.
 
     ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/sandbox/cashouts/PAYOUT_ID/simulate \
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/test-helpers/cashouts/PAYOUT_ID/simulate \
       -H "x-api-key: YOUR_SANDBOX_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{ "mode": "success" }'
@@ -237,7 +237,7 @@ For a player who's already registered, record it with the player's `session_toke
 Cash outs are paid from your USD account. `amount` has 5 decimal places for USD: `10000000` is $100.00. Send `account_type: "crb"`, the account that pays cash outs. A new `idempotency_key` adds the amount again; a repeated one doesn't.
 
 ```bash
-curl -X POST https://sandbox-api.zbdpay.com/sandbox/developer/pay-in \
+curl -X POST https://sandbox-api.zbdpay.com/api/v1/test-helpers/developer/pay-in \
   -H "x-api-key: YOUR_SANDBOX_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
