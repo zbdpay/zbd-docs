@@ -5,6 +5,8 @@ icon: "book-open"
 description: "Test the full player flow, from reward to cash out, without moving real money."
 ---
 
+import { SandboxRunner } from "/snippets/sandbox-runner.jsx";
+
 The sandbox runs the same flow as production: you register a player, reward them, and the player verifies, links a bank and cashes out in the widget. No real money moves, and you decide when each payout settles and how it ends.
 
 | Environment | Base URL |
@@ -107,6 +109,12 @@ Each step below has a page under **Sandbox** in the navigation where you can sen
     Choose how the payout ends. See [Settling payouts](#settling-payouts).
   </Step>
 </Steps>
+
+## Try it here
+
+Send each step's request from this page with your sandbox key. Each step fills in the IDs the next one needs.
+
+<SandboxRunner />
 
 ## Test data
 
