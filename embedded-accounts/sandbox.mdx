@@ -6,7 +6,7 @@ description: "Test the full player flow, from reward to cash out, without moving
 
 The sandbox runs the same flow as production: you register a player, reward them, and the player verifies, links a bank and cashes out in the widget. No real money moves, and you decide when each payout settles and how it ends.
 
-Send requests to `https://sandbox-api.zbdpay.com` with your sandbox API key in the `x-api-key` header. A sandbox key only works on the sandbox host, and a production key only works in production.
+Send requests to `https://sandbox-api.zbdpay.com` with your sandbox API key in the `x-api-key` header. A sandbox key only works on the sandbox host.
 
 ## Before you start
 
@@ -94,7 +94,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
     You receive `LEDGER.V1.GRANT.POSTED`.
   </Step>
   <Step title="Open the widget">
-    Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget). `component` sets what the widget opens on; leave it out to open cash out.
+    Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget). `component` sets the widget's starting view; omit it to default to cash out.
 
     ```bash
     curl -X POST https://sandbox-api.zbdpay.com/api/v1/zbd-widget/sessions \
@@ -144,7 +144,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
 
     | Step | What to use | Webhook |
     | --- | --- | --- |
-    | Email and one-time code | An email address you can read: the code is sent for real. Plus-addressing gives you several players from one mailbox, for example `you+1@yourcompany.com`. | |
+    | Email and one-time code | Enter an email you can access; we'll send a real verification code. Plus-addressing gives you several players from one mailbox, for example `you+1@yourcompany.com`. | |
     | Identity verification | **Alberta Bobbeth Charleson**, the name on the test bank account, with any date of birth. Any document is accepted. | `COMPLIANCE.V1.USER_VERIFICATION.APPROVED` |
     | Bank linking | **First Platypus Bank**, signing in with `user_good` / `pass_good`. | |
     | Cash out | Confirm the amount. | `PAYMENTS.V1.PAYOUT.INITIATED` |
@@ -156,7 +156,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
     The payout stays pending until you settle it. If the cash out fails, see [Common errors](#common-errors).
   </Step>
   <Step title="Settle the payout">
-    A sandbox payout doesn't settle on its own: choose how it ends. The payout moves through the same processing as a real bank update, and you receive the matching webhook.
+    In both sandbox and production, webhooks tell you how a payout ends. In production the bank settles it. In the sandbox it stays pending until you call `simulate` with its payout ID and choose the outcome. The payout then moves through the same processing as a real bank update, and you receive the matching webhook.
 
     You can get the payout ID from two places:
 
@@ -194,6 +194,20 @@ Contact ZBD if you need another workspace or currency in the sandbox.
 </Steps>
 
 ## Common errors
+
+A failed request returns `success: false`, with the code in `error.code`:
+
+```json
+{
+  "success": false,
+  "message": "The specified token is not supported for this principal group.",
+  "data": null,
+  "error": {
+    "code": "TX3006",
+    "message": "The specified token is not supported for this principal group."
+  }
+}
+```
 
 | Error | Cause | Fix |
 | --- | --- | --- |
@@ -316,7 +330,7 @@ To check the signature, see [Verifying a webhook](/embedded-accounts/apis/webhoo
 
 - Respond with any `2xx` within 10 seconds. Do slow work after you respond.
 - A non-`2xx`, a timeout or a redirect counts as a failed attempt. ZBD makes up to 5 attempts, about a minute apart, then stops.
-- The same event can arrive more than once. Skip any `id` you've already handled.
+- The same event can arrive more than once, and two copies can arrive at the same time. Skip any `id` you've already handled, and make that check atomic, for example with a unique constraint on the event `id`, so two copies can't both be processed.
 - Events can arrive out of order. Use `created_at`, not arrival order.
 
 ## How the sandbox differs from production
@@ -340,7 +354,7 @@ Everything else is the same: the API calls, the widget's screens, the webhook ev
     Record the acceptance before a player's first US bank cash out. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
   </Step>
   <Step title="Switch the base URL and key">
-    Use `https://api.zbdpay.com` and your production API key. Check each call against the [API reference](/embedded-accounts/apis/overview) before you switch.
+    Use `https://api.zbdpay.com` as the production URL, with your production API key. Check each call against the [API reference](/embedded-accounts/apis/overview) before you switch.
   </Step>
   <Step title="Send ZBD your production webhook URL">
     Webhook subscriptions don't carry over from the sandbox.
