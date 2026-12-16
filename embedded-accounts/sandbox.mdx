@@ -1,0 +1,361 @@
+---
+title: "Sandbox"
+icon: "flask"
+description: "Test the full user flow, from reward to cash out, without moving real money."
+---
+
+The sandbox runs the same flow as production: you register a user, reward them, and the user verifies, links a bank and cashes out in the widget. No real money moves, and you decide when each payout settles and how it ends.
+
+Send requests to `https://sandbox-api.zbdpay.com` with your sandbox API key in the `x-api-key` header. A sandbox key only works on the sandbox host.
+
+## Before you start
+
+To set up your sandbox account, send ZBD:
+
+- Your **company name**.
+- Your **project name**.
+- The **HTTPS URL** that receives your webhooks.
+
+ZBD then sends you:
+
+- Your **publisher ID** and **sandbox API key**.
+- Your **project**, with its `workspace_id`.
+- Your **currency**: a dollar currency that ZBD creates for you, redeemed 1:1 for USD. You get its code (for example `USDX`) and its number of decimal places.
+- A starting **USD balance** that pays your users' cash outs. You can [top it up](#topping-up-your-balance).
+
+ZBD also subscribes your URL to reward, identity verification and payout events. See [Webhooks](#webhooks).
+
+Contact ZBD if you need another project or currency in the sandbox.
+
+## Run the flow
+
+<Steps>
+  <Step title="Register a user">
+    `publisher_user_id` is your own ID for the user.
+
+    ```bash
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/publishers/YOUR_PUBLISHER_ID/users \
+      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "publisher_user_id": "test-user-1",
+        "workspace_id": "YOUR_PROJECT_ID",
+        "accepted_disclosure_type_ids": [6]
+      }'
+    ```
+
+    ```json Response
+    {
+      "success": true,
+      "message": "Publisher user created successfully.",
+      "data": {
+        "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
+        "publisher_user_id": "test-user-1"
+      }
+    }
+    ```
+
+    Keep `user_id`: you use it to reward the user and to open the widget.
+
+    <Note>
+      `accepted_disclosure_type_ids: [6]` records the user's acceptance of the Electronic Funds Transfer disclosure, which a US bank cash out needs. In production, send it only after your project showed the disclosure and the user accepted. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
+    </Note>
+  </Step>
+  <Step title="Reward the user">
+    `amount` is in your currency's minor units. The user's balance is created on their first reward.
+
+    ```bash
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
+      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+      -H "x-workspace-id: YOUR_PROJECT_ID" \
+      -H "Idempotency-Key: NEW_UUID" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "user_id": "USER_ID",
+        "currency_code": "YOUR_CURRENCY_CODE",
+        "amount": 1000000
+      }'
+    ```
+
+    ```json Response
+    {
+      "success": true,
+      "message": "Reward transfer successful",
+      "data": {
+        "transaction_id": "9b1f2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
+        "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
+        "currency_code": "USDX",
+        "amount": 1000000
+      }
+    }
+    ```
+
+    You receive `LEDGER.V1.GRANT.POSTED`.
+  </Step>
+  <Step title="Open the widget">
+    Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget). `component` sets the widget's starting view; omit it to default to cash out.
+
+    ```bash
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/zbd-widget/sessions \
+      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "user_id": "USER_ID",
+        "workspace_id": "YOUR_PROJECT_ID",
+        "component": "cashout"
+      }'
+    ```
+
+    ```json Response
+    {
+      "success": true,
+      "message": "ZBD widget session created successfully.",
+      "data": {
+        "session_token": "eyJhbGciOi...",
+        "expires_at": "2026-12-15T18:30:00Z",
+        "widget_url": "https://widget.zbdpay.com/?session_token=eyJhbGciOi...&component=cashout"
+      }
+    }
+    ```
+
+    | `component` | Opens |
+    | --- | --- |
+    | `cashout` | The cash out flow |
+    | `bank-linking` | Adding a bank account |
+    | `kyc` | Identity verification |
+    | `method-picker` | Choosing a payout method |
+    | `balance` | The user's balance |
+    | `transactions` | The user's transaction history |
+
+    The same `widget_url` opens any of them until `expires_at`. Change `component` in the URL:
+
+    ```text
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=kyc
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=bank-linking
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=cashout
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=method-picker
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=balance
+    https://widget.zbdpay.com/?session_token=SESSION_TOKEN&component=transactions
+    ```
+  </Step>
+  <Step title="Cash out as the user">
+    In the widget, as the user:
+
+    | Step | What to use | Webhook |
+    | --- | --- | --- |
+    | Email and one-time code | Enter an email you can access; we'll send a real verification code. Plus-addressing gives you several users from one mailbox, for example `you+1@yourcompany.com`. | |
+    | Identity verification | **Alberta Bobbeth Charleson**, the name on the test bank account, with any date of birth. Any document is accepted. | `COMPLIANCE.V1.USER_VERIFICATION.APPROVED` |
+    | Bank linking | **First Platypus Bank**, signing in with `user_good` / `pass_good`. | |
+    | Cash out | Confirm the amount. | `PAYMENTS.V1.PAYOUT.INITIATED` |
+
+    <Note>
+      Verify before linking the bank: bank linking checks the account holder's name against the verified name.
+    </Note>
+
+    The payout stays pending until you settle it. If the cash out fails, see [Common errors](#common-errors).
+  </Step>
+  <Step title="Settle the payout">
+    In both sandbox and production, webhooks tell you how a payout ends. In production the bank settles it. In the sandbox it stays pending until you call `simulate` with its payout ID and choose the outcome. The payout then moves through the same processing as a real bank update, and you receive the matching webhook.
+
+    You can get the payout ID from two places:
+
+    - The `PAYMENTS.V1.PAYOUT.INITIATED` webhook, as `data.id`.
+    - The widget: open the cash out in the transaction history. In the sandbox, the transaction details show a **Payout ID** below the transaction ID, with a button to copy it.
+
+    ```bash
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/test-helpers/cashouts/PAYOUT_ID/simulate \
+      -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{ "mode": "success" }'
+    ```
+
+    ```json Response
+    {
+      "success": true,
+      "message": "Simulation accepted.",
+      "data": {
+        "cashoutId": "8d14e129-b0de-480a-b633-d79ca67335c7",
+        "mode": "success",
+        "payoutRail": "ACH",
+        "simulatedStatus": "Completed"
+      }
+    }
+    ```
+
+    | `mode` | Outcome | Webhook |
+    | --- | --- | --- |
+    | `success` | The payout completes. | `PAYMENTS.V1.PAYOUT.COMPLETED` |
+    | `bank_rejection` | The bank rejects the payout. It fails and the user's balance is restored. | `PAYMENTS.V1.PAYOUT.FAILED` |
+    | `returned` | The bank returns the payout. The user's balance is restored. | `PAYMENTS.V1.PAYOUT.RETURNED` |
+
+    A first simulation returns `202`. Once a payout has failed or been returned, calling simulate again changes nothing and returns `200`.
+  </Step>
+</Steps>
+
+## Common errors
+
+A failed request returns `success: false`, with the code in `error.code`:
+
+```json
+{
+  "success": false,
+  "message": "The specified token is not supported for this principal group.",
+  "data": null,
+  "error": {
+    "code": "TX3006",
+    "message": "The specified token is not supported for this principal group."
+  }
+}
+```
+
+| Error | Cause | Fix |
+| --- | --- | --- |
+| `401` or `403` | The API key is missing or wrong, or the publisher ID in the path isn't the one your key belongs to. | Check the key and `YOUR_PUBLISHER_ID`. |
+| `TX3006` on a reward | `currency_code` isn't one of your currencies. | Use the currency code ZBD set up for you. |
+| `TX3022` at cash out | The user hasn't verified their identity. | Verify in the widget first, with the test identity above. |
+| `TX3035` at cash out | The bank account holder's name doesn't match the verified name. | Verify before linking the bank, and use the test identity and test bank together. |
+| `TX2046` at cash out | No EFT disclosure on record for the user. | See [Recording the EFT disclosure](#recording-the-eft-disclosure). |
+| "This payout is temporarily unavailable" | Your USD balance doesn't cover the cash out. | [Top up your balance](#topping-up-your-balance). |
+
+## Recording the EFT disclosure
+
+A US bank cash out needs the user's acceptance of the Electronic Funds Transfer disclosure. Without it, the cash out fails with `TX2046` and the widget asks the user to go back to your project. The widget doesn't show this disclosure: show it in your project, then record the acceptance.
+
+When you register the user, send `accepted_disclosure_type_ids: [6]`, as in step 1 of [Run the flow](#run-the-flow).
+
+For a user who's already registered, record it with the user's `session_token` from step 3:
+
+1. Find the latest EFT disclosure:
+
+   ```bash
+   curl "https://sandbox-api.zbdpay.com/api/v1/disclosures?typeId=6"
+   ```
+
+   If it lists more than one `version`, use the newest.
+
+2. Record the user's acceptance, with that disclosure's `id`:
+
+   ```bash
+   curl -X POST https://sandbox-api.zbdpay.com/api/v1/disclosures/agreements \
+     -H "Authorization: Bearer SESSION_TOKEN" \
+     -H "z-client: zbd-widget" \
+     -H "Content-Type: application/json" \
+     -d '{ "disclosure_ids": [DISCLOSURE_ID] }'
+   ```
+
+`GET /api/v1/disclosures/agreements` with the same headers lists what the user has accepted.
+
+## Topping up your balance
+
+Cash outs are paid from your USD account. `amount` has 5 decimal places for USD: `10000000` is $100.00. Send `account_type: "crb"`, the account that pays cash outs. A new `idempotency_key` adds the amount again; a repeated one doesn't.
+
+```bash
+curl -X POST https://sandbox-api.zbdpay.com/api/v1/test-helpers/developer/pay-in \
+  -H "x-api-key: YOUR_SANDBOX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 10000000,
+    "currency": "USD",
+    "idempotency_key": "NEW_UUID",
+    "account_type": "crb"
+  }'
+```
+
+```json Response
+{
+  "success": true,
+  "message": "Developer pay-in completed successfully.",
+  "data": { "status": "Completed" }
+}
+```
+
+## Webhooks
+
+ZBD subscribes the URL you gave during onboarding to these events:
+
+| Event | Sent when |
+| --- | --- |
+| `LEDGER.V1.GRANT.POSTED` | A reward is credited to the user. |
+| `COMPLIANCE.V1.USER_VERIFICATION.APPROVED` | The user's identity verification is approved. |
+| `COMPLIANCE.V1.USER_VERIFICATION.REJECTED` | The user's identity verification is rejected. |
+| `PAYMENTS.V1.PAYOUT.INITIATED` | A cash out starts. |
+| `PAYMENTS.V1.PAYOUT.COMPLETED` | The payout completes. |
+| `PAYMENTS.V1.PAYOUT.FAILED` | The payout fails. |
+| `PAYMENTS.V1.PAYOUT.RETURNED` | The bank returns the payout. |
+
+### What you receive
+
+Each event is a `POST` with a JSON body in the same envelope:
+
+```json
+{
+  "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "event": "PAYMENTS.V1.PAYOUT.FAILED",
+  "version": "1.0.0",
+  "created_at": "2026-12-10T18:15:10.000000Z",
+  "data": {
+    "id": "8d14e129-b0de-480a-b633-d79ca67335c7",
+    "type": "cashout",
+    "status": "failed",
+    "user_id": "e5d51b42-a2f8-4daf-80df-90392abf4fb2",
+    "workspace_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "debits": [{ "amount": 500000, "decimals": 5, "currency": "USDX", "external": false }]
+  }
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique per event. A retried or replayed event keeps the same `id`, so use it to skip duplicates. |
+| `event` | The event name. Route on this. |
+| `version` | The payload version, for information only. |
+| `created_at` | When the event happened. |
+| `data` | The event's payload, shortened in this example. Amounts are integers in minor units: the value is `amount / 10^decimals`. On payout events, `data.id` is the payout ID. |
+
+Identity verification events carry only `user_id`, `status` and `created_at` in `data`.
+
+The headers repeat the event and carry its signature:
+
+| Header | Contains |
+| --- | --- |
+| `X-ZBD-Event-Type` | The event name. |
+| `X-ZBD-Event-Id` | The event `id`. |
+| `X-ZBD-Signature` | The base64 signature of the raw body. |
+| `X-ZBD-Signature-Key-Id` | The ID (`kid`) of the key that signed it. |
+
+To check the signature, see [Verifying a webhook](/embedded-accounts/apis/webhook-events#verifying-a-webhook).
+
+### Responding and retries
+
+- Respond with any `2xx` within 10 seconds. Do slow work after you respond.
+- A non-`2xx`, a timeout or a redirect counts as a failed attempt. ZBD makes up to 5 attempts, about a minute apart, then stops.
+- The same event can arrive more than once, and two copies can arrive at the same time. Skip any `id` you've already handled, and make that check atomic, for example with a unique constraint on the event `id`, so two copies can't both be processed.
+- Events can arrive out of order. Use `created_at`, not arrival order.
+
+## How the sandbox differs from production
+
+| | Sandbox | Production |
+| --- | --- | --- |
+| Money | Rewards and payouts move no real money. | Real money. |
+| Identity verification | Our verification partner's sandbox: any document passes. To cash out to a US bank, verify as **Alberta Bobbeth Charleson**, the test bank account's owner. Every test user can use this name. | Real review. |
+| Bank linking | Test bank and credentials. | The user's real bank. |
+| Payout settlement | Pending until you call simulate. | Settled by the bank. |
+
+Everything else is the same: the API calls, the widget's screens, the webhook events and the real one-time code email.
+
+## Moving to production
+
+<Steps>
+  <Step title="Test every outcome">
+    Check that your webhook handler processes completed, failed and returned payouts.
+  </Step>
+  <Step title="Show the EFT disclosure in your project">
+    Record the acceptance before a user's first US bank cash out. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
+  </Step>
+  <Step title="Switch the base URL and key">
+    Use `https://api.zbdpay.com` as the production URL, with your production API key. Check each call against the [API reference](/embedded-accounts/apis/overview) before you switch.
+  </Step>
+  <Step title="Send ZBD your production webhook URL">
+    Webhook subscriptions don't carry over from the sandbox.
+  </Step>
+</Steps>
