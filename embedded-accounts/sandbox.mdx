@@ -20,7 +20,7 @@ ZBD then sends you:
 
 - Your **publisher ID** and **sandbox API key**.
 - Your **project**, with its `workspace_id`.
-- Your **currency**: a dollar currency that ZBD creates for you, redeemed 1:1 for USD. You get its code (for example `USDX`). Amounts have 5 decimal places.
+- Your **currency**: a dollar currency that ZBD creates for you, redeemed 1:1 for USD. You get its code (for example `USDX`) and its number of decimal places.
 - A starting **USD balance** that pays your users' cash outs. You can [top it up](#topping-up-your-balance).
 
 ZBD also subscribes your URL to reward, identity verification and payout events. See [Webhooks](#webhooks).
@@ -62,7 +62,7 @@ Contact ZBD if you need another project or currency in the sandbox.
     </Note>
   </Step>
   <Step title="Reward the user">
-    `amount` is in your currency's minor units, with 5 decimal places: `1000000` is $10.00. The user's balance is created on their first reward.
+    `amount` is in your currency's minor units. The user's balance is created on their first reward.
 
     ```bash
     curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
