@@ -20,7 +20,7 @@ ZBD then sends you:
 
 - Your **publisher ID** and **sandbox API key**.
 - Your **project**, with its `workspace_id`.
-- Your **currency**: ZBD creates it and sets its redemption rate to USD. You get its code (for example `USDX`) and its number of decimal places.
+- Your **currency**: a dollar currency that ZBD creates for you, redeemed 1:1 for USD. You get its code (for example `USDX`). Amounts have 5 decimal places.
 - A starting **USD balance** that pays your users' cash outs. You can [top it up](#topping-up-your-balance).
 
 ZBD also subscribes your URL to reward, identity verification and payout events. See [Webhooks](#webhooks).
@@ -62,7 +62,7 @@ Contact ZBD if you need another project or currency in the sandbox.
     </Note>
   </Step>
   <Step title="Reward the user">
-    `amount` is in your currency's minor units: with 2 decimal places, `1000` is 10.00. The user's balance is created on their first reward.
+    `amount` is in your currency's minor units, with 5 decimal places: `1000000` is $10.00. The user's balance is created on their first reward.
 
     ```bash
     curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
@@ -73,7 +73,7 @@ Contact ZBD if you need another project or currency in the sandbox.
       -d '{
         "user_id": "USER_ID",
         "currency_code": "YOUR_CURRENCY_CODE",
-        "amount": 1000
+        "amount": 1000000
       }'
     ```
 
@@ -85,7 +85,7 @@ Contact ZBD if you need another project or currency in the sandbox.
         "transaction_id": "9b1f2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
         "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
         "currency_code": "USDX",
-        "amount": 1000
+        "amount": 1000000
       }
     }
     ```
@@ -299,7 +299,7 @@ Each event is a `POST` with a JSON body in the same envelope:
     "status": "failed",
     "user_id": "e5d51b42-a2f8-4daf-80df-90392abf4fb2",
     "workspace_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
-    "debits": [{ "amount": 500, "decimals": 2, "currency": "USDX", "external": false }]
+    "debits": [{ "amount": 500000, "decimals": 5, "currency": "USDX", "external": false }]
   }
 }
 ```
