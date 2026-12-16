@@ -13,14 +13,14 @@ Send requests to `https://sandbox-api.zbdpay.com` with your sandbox API key in t
 To set up your sandbox account, send ZBD:
 
 - Your **company details**: name, description, legal form, size, tax ID and the date it was formed.
-- Your **game's name**.
+- Your **project name**.
 - Your **currency**: its code (for example `GOLD`), name, number of decimal places, and its redemption rate to USD.
 - The **HTTPS URL** that receives your webhooks.
 
 ZBD then sends you:
 
 - Your **publisher ID** and **sandbox API key**.
-- A **workspace** for your game, with its `workspace_id`.
+- A **workspace** for your project, with its `workspace_id`.
 - Your **currency**, set up with its redemption rate.
 - A starting **USD balance** that pays your players' cash outs. You can [top it up](#topping-up-your-balance).
 
@@ -59,7 +59,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
     Keep `user_id`: you use it to reward the player and to open the widget.
 
     <Note>
-      `accepted_disclosure_type_ids: [6]` records the player's acceptance of the Electronic Funds Transfer disclosure, which a US bank cash out needs. In production, send it only after your game showed the disclosure and the player accepted. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
+      `accepted_disclosure_type_ids: [6]` records the player's acceptance of the Electronic Funds Transfer disclosure, which a US bank cash out needs. In production, send it only after your project showed the disclosure and the player accepted. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
     </Note>
   </Step>
   <Step title="Reward the player">
@@ -206,7 +206,7 @@ Contact ZBD if you need another workspace or currency in the sandbox.
 
 ## Recording the EFT disclosure
 
-A US bank cash out needs the player's acceptance of the Electronic Funds Transfer disclosure. Without it, the cash out fails with `TX2046` and the widget asks the player to go back to your game. The widget doesn't show this disclosure: show it in your game, then record the acceptance.
+A US bank cash out needs the player's acceptance of the Electronic Funds Transfer disclosure. Without it, the cash out fails with `TX2046` and the widget asks the player to go back to your project. The widget doesn't show this disclosure: show it in your project, then record the acceptance.
 
 When you register the player, send `accepted_disclosure_type_ids: [6]`, as in step 1 of [Run the flow](#run-the-flow).
 
@@ -324,7 +324,7 @@ To check the signature, see [Verifying a webhook](/embedded-accounts/apis/webhoo
 | | Sandbox | Production |
 | --- | --- | --- |
 | Money | Rewards and payouts move no real money. | Real money. |
-| Identity verification | Our verification partner's sandbox: any document passes. | Real review. |
+| Identity verification | Our verification partner's sandbox: any document passes. To cash out to a US bank, verify as **Alberta Bobbeth Charleson**, the test bank account's owner. Every test player can use this name. | Real review. |
 | Bank linking | Test bank and credentials. | The player's real bank. |
 | Payout settlement | Pending until you call simulate. | Settled by the bank. |
 
@@ -336,7 +336,7 @@ Everything else is the same: the API calls, the widget's screens, the webhook ev
   <Step title="Test every outcome">
     Check that your webhook handler processes completed, failed and returned payouts.
   </Step>
-  <Step title="Show the EFT disclosure in your game">
+  <Step title="Show the EFT disclosure in your project">
     Record the acceptance before a player's first US bank cash out. See [Recording the EFT disclosure](#recording-the-eft-disclosure).
   </Step>
   <Step title="Switch the base URL and key">
