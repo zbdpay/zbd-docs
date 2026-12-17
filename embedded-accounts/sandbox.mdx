@@ -343,6 +343,10 @@ To check the signature, see [Verifying a webhook](/embedded-accounts/apis/webhoo
 
 Everything else is the same: the API calls, the widget's screens, the webhook events and the real one-time code email.
 
+<Warning>
+  Don't load test against the sandbox. It is shared and sized for functional testing, so its results say nothing about production capacity. If you need to test at volume, ask your ZBD contact first.
+</Warning>
+
 ## Moving to production
 
 <Steps>
