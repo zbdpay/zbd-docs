@@ -67,7 +67,7 @@ Contact ZBD if you need another project or currency in the sandbox.
     ```bash
     curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
       -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-      -H "x-workspace-id: YOUR_PROJECT_ID" \
+      -H "x-project-id: YOUR_PROJECT_ID" \
       -H "Idempotency-Key: NEW_UUID" \
       -H "Content-Type: application/json" \
       -d '{
@@ -298,7 +298,7 @@ Each event is a `POST` with a JSON body in the same envelope:
     "type": "cashout",
     "status": "failed",
     "user_id": "e5d51b42-a2f8-4daf-80df-90392abf4fb2",
-    "workspace_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "project_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
     "debits": [{ "amount": 500000, "decimals": 5, "currency": "USDX", "external": false }]
   }
 }
