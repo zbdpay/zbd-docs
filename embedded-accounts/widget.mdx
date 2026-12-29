@@ -54,7 +54,7 @@ These control how the widget looks. Add them as query parameters on the `widget_
       id="zbd-widget"
       src="{widget_url}"
       style="width: 100%; height: 600px; border: none;"
-      allow="camera; microphone"
+      allow="camera; microphone; clipboard-write"
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
     ></iframe>
     ```
@@ -104,7 +104,9 @@ These control how the widget looks. Add them as query parameters on the `widget_
   </Tab>
 </Tabs>
 
-The widget needs camera and microphone access for identity verification, so keep the `allow` attribute.
+The widget needs camera and microphone access for identity verification. Include `clipboard-write` on both modal and inline iframes so players can copy transaction and payout IDs. Copying doesn't require `clipboard-read`.
+
+If your page sets a restrictive `Permissions-Policy` header, it must also allow clipboard writes for the origin in the returned `widget_url`. The iframe's `allow` attribute cannot override a blocking parent policy.
 
 <Warning>
   **Allow downloads.** Players can download documents from the widget, such as disclosures and cash out receipts. If you set a `sandbox` attribute on the iframe, it has to include `allow-downloads`, as in the example above. Without it, the browser blocks the download and the widget opens the document in a new tab instead. If you don't set a `sandbox` attribute, downloads work by default.
