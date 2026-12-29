@@ -18,8 +18,8 @@ To set up your sandbox account, send ZBD:
 
 ZBD then sends you:
 
-- Your **publisher ID** and **sandbox API key**.
-- Your **project**, with its `workspace_id`.
+- Your **sandbox API key**.
+- Your **project ID**.
 - Your **currency**: a dollar currency that ZBD creates for you, redeemed 1:1 for USD. You get its code (for example `USDX`) and its number of decimal places.
 - A starting **USD balance** that pays your users' cash outs. You can [top it up](#topping-up-your-balance).
 
@@ -31,27 +31,23 @@ Contact ZBD if you need another project or currency in the sandbox.
 
 <Steps>
   <Step title="Register a user">
-    `publisher_user_id` is your own ID for the user.
+    `partner_user_id` is your own ID for the user.
 
     ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/publishers/YOUR_PUBLISHER_ID/users \
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/users \
       -H "x-api-key: YOUR_SANDBOX_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
-        "publisher_user_id": "test-user-1",
-        "workspace_id": "YOUR_PROJECT_ID",
+        "partner_user_id": "test-user-1",
+        "project_id": "YOUR_PROJECT_ID",
         "accepted_disclosure_type_ids": [6]
       }'
     ```
 
     ```json Response
     {
-      "success": true,
-      "message": "Publisher user created successfully.",
-      "data": {
-        "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
-        "publisher_user_id": "test-user-1"
-      }
+      "user_id": "4ac4fd8a-cc2c-4d03-af09-a76f4e89d652",
+      "partner_user_id": "test-user-1"
     }
     ```
 
@@ -67,7 +63,7 @@ Contact ZBD if you need another project or currency in the sandbox.
     ```bash
     curl -X POST https://sandbox-api.zbdpay.com/api/v1/transactions/rewards/virtual-currencies \
       -H "x-api-key: YOUR_SANDBOX_API_KEY" \
-      -H "x-workspace-id: YOUR_PROJECT_ID" \
+      -H "x-project-id: YOUR_PROJECT_ID" \
       -H "Idempotency-Key: NEW_UUID" \
       -H "Content-Type: application/json" \
       -d '{
@@ -96,25 +92,21 @@ Contact ZBD if you need another project or currency in the sandbox.
     Create a session from your server and load the returned `widget_url` in an iframe or WebView, as described in [Embedding the Widget](/embedded-accounts/widget). `component` sets the widget's starting view; omit it to default to cash out.
 
     ```bash
-    curl -X POST https://sandbox-api.zbdpay.com/api/v1/zbd-widget/sessions \
+    curl -X POST https://sandbox-api.zbdpay.com/api/v1/widget-sessions \
       -H "x-api-key: YOUR_SANDBOX_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
         "user_id": "USER_ID",
-        "workspace_id": "YOUR_PROJECT_ID",
+        "project_id": "YOUR_PROJECT_ID",
         "component": "cashout"
       }'
     ```
 
     ```json Response
     {
-      "success": true,
-      "message": "ZBD widget session created successfully.",
-      "data": {
-        "session_token": "eyJhbGciOi...",
-        "expires_at": "2026-12-15T18:30:00Z",
-        "widget_url": "https://widget.zbdpay.com/?session_token=eyJhbGciOi...&component=cashout"
-      }
+      "session_token": "eyJhbGciOi...",
+      "expires_at": "2026-12-15T18:30:00Z",
+      "widget_url": "https://widget.zbdpay.com/?session_token=eyJhbGciOi...&component=cashout"
     }
     ```
 
@@ -194,7 +186,7 @@ Contact ZBD if you need another project or currency in the sandbox.
 
 ## Common errors
 
-A failed request returns `success: false`, with the code in `error.code`:
+A failed request has the code in `error.code`. For example, a reward in a currency that isn't yours:
 
 ```json
 {
@@ -210,7 +202,7 @@ A failed request returns `success: false`, with the code in `error.code`:
 
 | Error | Cause | Fix |
 | --- | --- | --- |
-| `401` or `403` | The API key is missing or wrong, or the publisher ID in the path isn't the one your key belongs to. | Check the key and `YOUR_PUBLISHER_ID`. |
+| `401` or `403` | The API key is missing or wrong. | Check the key, and that you're calling the sandbox host. |
 | `TX3006` on a reward | `currency_code` isn't one of your currencies. | Use the currency code ZBD set up for you. |
 | `TX3022` at cash out | The user hasn't verified their identity. | Verify in the widget first, with the test identity above. |
 | `TX3035` at cash out | The bank account holder's name doesn't match the verified name. | Verify before linking the bank, and use the test identity and test bank together. |
@@ -298,7 +290,7 @@ Each event is a `POST` with a JSON body in the same envelope:
     "type": "cashout",
     "status": "failed",
     "user_id": "e5d51b42-a2f8-4daf-80df-90392abf4fb2",
-    "workspace_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+    "project_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
     "debits": [{ "amount": 500000, "decimals": 5, "currency": "USDX", "external": false }]
   }
 }
